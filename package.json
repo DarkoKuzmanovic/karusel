@@ -1,0 +1,20 @@
+{
+  "name": "karusel",
+  "version": "1.0.0",
+  "description": "Modern web-based GIF maker with carousel sliding effects",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "gif",
+    "maker",
+    "carousel",
+    "animation",
+    "canvas",
+    "javascript"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Karusel - GIF Maker</title>
+    <meta
+      name="description"
+      content="Create stunning animated GIFs with carousel sliding effects. Upload images, choose directions, add effects, and export."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo">
+          <span class="logo-icon">🎠</span>
+          <h1>KARUSEL</h1>
+        </div>
+        <p class="tagline">Create stunning animated GIFs</p>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Upload Zone -->
+        <section class="upload-section">
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-content">
+              <div class="upload-icon">📤</div>
+              <h2>Drop images here</h2>
+              <p>or click to browse</p>
+              <p class="upload-hint">Supports JPG, PNG, WEBP • Max 20 images</p>
+            </div>
+            <input
+              type="file"
+              id="fileInput"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+            />
+          </div>
+        </section>
+
+        <!-- Thumbnails Strip -->
+        <section class="thumbnails-section" id="thumbnailsSection">
+          <div class="thumbnails-header">
+            <h3>Images <span id="imageCount">(0)</span></h3>
+            <button class="btn-clear" id="clearAllBtn" title="Clear all images">
+              <span>🗑️</span> Clear All
+            </button>
+          </div>
+          <div class="thumbnails-strip" id="thumbnailsStrip">
+            <!-- Thumbnails will be injected here -->
+          </div>
+        </section>
+
+        <!-- Preview Section -->
+        <section class="preview-section" id="previewSection">
+          <div class="preview-container">
+            <canvas id="previewCanvas"></canvas>
+            <div class="preview-overlay" id="previewOverlay">
+              <span>Add images to preview</span>
+            </div>
+          </div>
+          <div class="preview-controls">
+            <button class="btn-control" id="playPauseBtn" title="Play/Pause">
+              <span id="playPauseIcon">▶️</span>
+            </button>
+            <button class="btn-control" id="restartBtn" title="Restart">
+              <span>⏮️</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Controls Section -->
+        <section class="controls-section">
+          <!-- Direction Controls -->
+          <div class="control-group">
+            <label class="control-label">Slide Direction</label>
+            <div class="direction-buttons" id="directionButtons">
+              <button
+                class="direction-btn"
+                data-direction="left-right"
+                title="Left to Right"
+              >
+                <span>→</span>
+              </button>
+              <button
+                class="direction-btn active"
+                data-direction="right-left"
+                title="Right to Left"
+              >
+                <span>←</span>
+              </button>
+              <button
+                class="direction-btn"
+                data-direction="top-bottom"
+                title="Top to Bottom"
+              >
+                <span>↓</span>
+              </button>
+              <button
+                class="direction-btn"
+                data-direction="bottom-top"
+                title="Bottom to Top"
+              >
+                <span>↑</span>
+              </button>
+              <button
+                class="direction-btn"
+                data-direction="diagonal-tl"
+                title="Diagonal (Top-Left)"
+              >
+                <span>↘</span>
+              </button>
+              <button
+                class="direction-btn"
+                data-direction="diagonal-tr"
+                title="Diagonal (Top-Right)"
+              >
+                <span>↙</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Effect Controls -->
+          <div class="control-group">
+            <label class="control-label">Transition Effect</label>
+            <div class="select-wrapper">
+              <select id="effectSelect" class="effect-select">
+                <option value="slide">Slide</option>
+                <option value="fade">Fade</option>
+                <option value="zoom">Zoom</option>
+                <option value="push">Push</option>
+                <option value="none">None (Instant)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Timing Controls -->
+          <div class="control-group">
+            <label class="control-label">
+              Frame Duration: <span id="durationValue">500</span>ms
+            </label>
+            <input
+              type="range"
+              id="durationSlider"
+              class="slider"
+              min="100"
+              max="3000"
+              value="500"
+              step="50"
+            />
+            <div class="slider-labels">
+              <span>Fast</span>
+              <span>Slow</span>
+            </div>
+          </div>
+
+          <!-- Transition Duration -->
+          <div class="control-group">
+            <label class="control-label">
+              Transition Speed: <span id="transitionValue">300</span>ms
+            </label>
+            <input
+              type="range"
+              id="transitionSlider"
+              class="slider"
+              min="50"
+              max="1000"
+              value="300"
+              step="50"
+            />
+          </div>
+
+          <!-- Output Size -->
+          <div class="control-group">
+            <label class="control-label">Output Size</label>
+            <div class="size-inputs">
+              <input
+                type="number"
+                id="outputWidth"
+                class="size-input"
+                value="480"
+                min="100"
+                max="1920"
+              />
+              <span class="size-separator">×</span>
+              <input
+                type="number"
+                id="outputHeight"
+                class="size-input"
+                value="320"
+                min="100"
+                max="1080"
+              />
+              <span class="size-unit">px</span>
+            </div>
+          </div>
+
+          <!-- Background Color -->
+          <div class="control-group">
+            <label class="control-label">Background Color</label>
+            <div class="color-picker-wrapper">
+              <input type="color" id="bgColorPicker" class="color-picker" value="#000000">
+              <input type="text" id="bgColorText" class="color-text" value="#000000" maxlength="7">
+            </div>
+            <p class="control-hint">Fills empty space when images have different dimensions</p>
+          </div>
+
+          <!-- FPS / Quality Control -->
+          <div class="control-group">
+            <label class="control-label">
+              GIF Quality (FPS): <span id="fpsValue">15</span>
+            </label>
+            <input
+              type="range"
+              id="fpsSlider"
+              class="slider"
+              min="5"
+              max="30"
+              value="15"
+              step="5"
+            />
+            <div class="slider-labels">
+              <span>Smaller file</span>
+              <span>Smoother</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="export-section">
+          <!-- Estimate Display -->
+          <div class="estimate-display" id="estimateDisplay">
+            <div class="estimate-item">
+              <span class="estimate-label">Frames:</span>
+              <span class="estimate-value" id="estimateFrames">0</span>
+            </div>
+            <div class="estimate-item">
+              <span class="estimate-label">Est. Size:</span>
+              <span class="estimate-value" id="estimateSize">~0 KB</span>
+            </div>
+          </div>
+          <button class="btn-export" id="exportBtn" disabled>
+            <span class="btn-export-icon">🎬</span>
+            <span class="btn-export-text">CREATE GIF</span>
+          </button>
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">Generating GIF...</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>Made with ❤️ • All processing happens in your browser</p>
+      </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/carousel.js"></script>
+    <script src="js/gif-generator.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
